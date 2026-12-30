@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>頭痛ノート</title>
+<meta name="theme-color" content="#347867">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="頭痛ノート">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f7f5;
+  --paper:#ffffff;
+  --text:#243a33;
+  --muted:#6f8278;
+  --line:#dce7e1;
+  --accent:#357867;
+  --accent-soft:#e7f1ed;
+  --danger:#b95f5f;
+  --shadow:0 8px 24px rgba(34,65,55,.06);
+  --pain1:#d9e8de;
+  --pain2:#f3e4ad;
+  --pain3:#efc5a4;
+  --pain4:#e9a7a5;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16221e;
+    --paper:#22322d;
+    --text:#e7f1ec;
+    --muted:#a8beb3;
+    --line:#3a5147;
+    --accent:#7fc9b0;
+    --accent-soft:#2e463d;
+    --danger:#e08a8a;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+body{padding:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;touch-action:manipulation}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent}
+button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:700}
+button.wide{width:100%}
+input,select,textarea{width:100%;display:block;border:1px solid var(--line);border-radius:10px;padding:10px 9px;margin-top:6px;background:var(--bg)}
+textarea{resize:vertical;min-height:72px}
+#app{max-width:860px;margin:0 auto}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--muted)}
+h1{font-size:26px;line-height:1.2;margin:4px 0 6px}
+.sub{color:var(--muted);font-size:13px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--paper);padding:5px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.nav button{border:0;padding:11px 4px;font-size:12px;background:transparent}
+.panel{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:8px}
+.row.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:26px;line-height:1.2}
+.stat small{color:var(--muted);font-size:11px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.week{font-size:11px;color:var(--muted);text-align:center;padding:4px}
+.day{min-height:48px;border-radius:10px;border:1px solid transparent;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;font-size:13px}
+.day small{font-size:9px;line-height:1}
+.day.mark{background:var(--dayColor)}
+.day.today{border-color:var(--accent)}
+.day.selected{outline:2px solid var(--accent);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0}
+.chips button{padding:7px 11px;font-size:12px}
+.pain-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.pain-grid button{padding:11px 0;font-weight:700;background:var(--bg)}
+.pain-grid button.on{background:var(--cellColor);border-width:2px;padding:10px 0;color:#20352e}
+.pain-key{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:7px;gap:12px}
+.field{display:block;font-weight:600;font-size:12px}
+.field + .field{margin-top:12px}
+.section-title{font-size:15px;font-weight:700;margin:0 0 8px}
+.entry{padding:12px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.level{display:inline-block;padding:6px 9px;border-radius:9px;font-weight:700;color:#21362f;white-space:nowrap}
+.details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0 0}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions button{padding:7px 10px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:20px 0;font-size:12px}
+.bar-row{display:grid;grid-template-columns:92px 1fr 24px;gap:8px;align-items:center;font-size:11px;margin:10px 0}
+.track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.notice{font-size:12px;color:var(--accent);margin-top:8px;overflow-wrap:anywhere}
+.error{color:var(--danger)}
+.small-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+
+/* head map */
+.map-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.headmap{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px}
+.headmap-title{font-size:12px;font-weight:700;margin-bottom:8px;color:var(--muted)}
+.headmap svg{width:100%;height:auto;display:block}
+.headspot{fill:#dfe9e4;stroke:#8ea59a;stroke-width:2;cursor:pointer;transition:.15s}
+.headspot.label-free{fill:#edf3f0}
+.headspot.active{fill:#ffba84;stroke:#915a2c}
+.head-outline{fill:#f7faf8;stroke:#9eb3aa;stroke-width:3}
+.head-neck{fill:#eef4f1;stroke:#9eb3aa;stroke-width:3}
+.hot-label{font-size:10px;fill:var(--text);pointer-events:none;text-anchor:middle}
+.selected-list{margin-top:8px;font-size:12px;color:var(--muted)}
+.map-orientation{font-size:10px;color:var(--muted);text-align:center;white-space:normal}.headmap-title{text-align:center;margin-bottom:2px}.headspot{fill:#dcebe2;fill-opacity:.68;stroke:#799a8a;stroke-dasharray:3 2;stroke-width:1.5}.headspot.active{fill:#e58c7a;fill-opacity:1;stroke:#a44e40;stroke-dasharray:none;stroke-width:2}.hot-label{fill:#34483d;font-size:11px;font-weight:600}.selected-dot{fill:#fff4ec;pointer-events:none}.map-target{cursor:pointer;touch-action:manipulation}.map-target:focus-visible .headspot{stroke:#395d52;stroke-width:3}.face-line{fill:none;stroke:#81978c;stroke-width:2;stroke-linecap:round}.orient{fill:#526b60;font-size:10px;text-anchor:middle}.depth-field{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.depth-label{display:flex;align-items:center;gap:9px;cursor:pointer}.depth-label input{width:20px;height:20px;margin:0;accent-color:var(--accent)}.depth-field .muted{margin-top:5px}
+
+@media (max-width:700px){
+  body{padding:12px}
+  .stats{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .map-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .headmap{padding:6px}
+}
+
+body{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+input:not([type=checkbox]),select,textarea{font-size:16px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.stat{padding:10px 2px}.stat strong{font-size:23px}.stat small{font-size:10px}.nav button{font-size:11px}.day{min-height:44px}.map-target .headspot{stroke-width:2}}
+.day.mark{color:#263d35}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+'use strict';
+const KEY='headache-note-v1';
+const app=document.getElementById('app');
+const pad=n=>String(n).padStart(2,'0');
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const nowTime=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const painColor=n=> n<=3 ? 'var(--pain1)' : n<=6 ? 'var(--pain2)' : n<=8 ? 'var(--pain3)' : 'var(--pain4)';
+const options={
+  locations:['額','こめかみ（左）','こめかみ（右）','側頭部（左）','側頭部（右）','頭頂部（左）','頭頂部（中央）','頭頂部（右）','後頭部（左）','後頭部（中央）','後頭部（右）','目の奥（左）','目の奥（右）','首・肩（左）','首・肩（中央）','首・肩（右）'],
+  types:['ズキズキ','締めつけ','重い','刺すような痛み'],
+  symptoms:['吐き気','嘔吐','光がつらい','音がつらい','めまい','前兆・視覚症状','首肩こり'],
+  triggers:['寝不足','寝すぎ','疲労','ストレス','天気・気圧','空腹','脱水','月経','飲酒','長時間の画面','運動']
+};
+const mapViews={
+ front:{title:'正面',orientation:'本人の右 ←　→ 本人の左',outline:`<path class="head-neck" d="M70 154L68 180Q42 186 24 204H176Q158 186 132 180L130 154Z"/><ellipse class="head-outline" cx="39" cy="101" rx="10" ry="17"/><ellipse class="head-outline" cx="161" cy="101" rx="10" ry="17"/><path class="head-outline" d="M100 20C59 20 42 49 43 88C44 123 60 155 82 170Q100 181 118 170C140 155 156 123 157 88C158 49 141 20 100 20Z"/><path class="face-line" d="M100 101L95 123Q100 127 105 123M86 145Q100 150 114 145"/>`,spots:[['額',100,53,39,22,'額'],['こめかみ（右）',51,82,17,18,'右'],['こめかみ（左）',149,82,17,18,'左'],['目の奥（右）',78,105,20,14,'右目'],['目の奥（左）',122,105,20,14,'左目']]},
+ top:{title:'頭頂（真上）',orientation:'本人の左 ←　→ 本人の右',outline:`<path class="head-outline" d="M91 26L100 12L109 26C146 29 163 59 163 106C163 155 138 187 100 187C62 187 37 155 37 106C37 59 54 29 91 26Z"/><text class="orient" x="100" y="24">前</text><text class="orient" x="100" y="204">後ろ</text>`,spots:[['頭頂部（左）',61,105,21,43,'左'],['頭頂部（中央）',100,105,17,48,'中央'],['頭頂部（右）',139,105,21,43,'右']]},
+ left:{title:'左側面',orientation:'本人の左側',outline:`<path class="head-neck" d="M86 149L85 181L55 204H158L132 181L130 148Z"/><path class="head-outline" d="M104 25C150 24 171 52 171 90C171 125 151 145 132 155L119 169Q104 172 99 162L76 161Q65 159 66 148L66 136L56 133L62 119L48 114Q44 111 50 105L61 87Q58 25 104 25Z"/><path class="face-line" d="M67 86L83 86M70 143L81 143"/><ellipse class="head-neck" cx="113" cy="119" rx="9" ry="13"/>`,spots:[['こめかみ（左）',84,86,16,20,'こめかみ'],['側頭部（左）',126,70,29,25,'側頭部']]},
+ right:{title:'右側面',orientation:'本人の右側',outline:`<g transform="translate(200 0) scale(-1 1)"><path class="head-neck" d="M86 149L85 181L55 204H158L132 181L130 148Z"/><path class="head-outline" d="M104 25C150 24 171 52 171 90C171 125 151 145 132 155L119 169Q104 172 99 162L76 161Q65 159 66 148L66 136L56 133L62 119L48 114Q44 111 50 105L61 87Q58 25 104 25Z"/><path class="face-line" d="M67 86L83 86M70 143L81 143"/><ellipse class="head-neck" cx="113" cy="119" rx="9" ry="13"/></g>`,spots:[['こめかみ（右）',116,86,16,20,'こめかみ'],['側頭部（右）',74,70,29,25,'側頭部']]},
+ back:{title:'後ろ',orientation:'本人の左 ←　→ 本人の右',outline:`<path class="head-neck" d="M67 146L66 174Q42 183 15 191L7 207H193L185 191Q158 183 134 174L133 146Z"/><ellipse class="head-outline" cx="39" cy="102" rx="10" ry="17"/><ellipse class="head-outline" cx="161" cy="102" rx="10" ry="17"/><path class="head-outline" d="M100 20C59 20 43 48 43 89C43 126 65 151 82 159Q100 167 118 159C135 151 157 126 157 89C157 48 141 20 100 20Z"/>`,spots:[['後頭部（左）',65,104,21,35,'左'],['後頭部（中央）',100,104,15,42,'中央'],['後頭部（右）',135,104,21,35,'右'],['首・肩（左）',50,190,26,13,'左'],['首・肩（中央）',100,180,19,18,'中央'],['首・肩（右）',150,190,26,13,'右']]}
+};
+let records=[];
+let persistent=true;
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+    const parsed=JSON.parse(raw);
+    if(Array.isArray(parsed)) records=parsed;
+  }
+  localStorage.setItem(KEY, JSON.stringify(records));
+}catch(e){ persistent=false; }
+let tab='home';
+let month=todayKey().slice(0,7);
+let selectedDate=todayKey();
+let filter='all';
+let draft=null;
+let deleteTarget='';
+let message='';
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(records)); persistent=true; }
+  catch(e){ persistent=false; }
+}
+function validDate(s){
+  if(typeof s!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00');
+  return !isNaN(d.getTime()) && `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`===s;
+}
+function validTime(s){ return !s || /^([01]\d|2[0-3]):[0-5]\d$/.test(s); }
+function fresh(date=todayKey()){
+  return {id:'',date,start:date===todayKey()?nowTime():'',endDate:'',endTime:'',pain:0,locations:[],deepPain:false,types:[],symptoms:[],triggers:[],med:'',medTime:'',effect:'',note:''};
+}
+function sortedMonthEntries(){
+  return records
+    .filter(r=>String(r.date||'').slice(0,7)===month)
+    .slice()
+    .sort((a,b)=>(`${b.date}${b.start||''}`).localeCompare(`${a.date}${a.start||''}`));
+}
+function getSelectedEntries(){
+  return sortedMonthEntries().filter(r=>r.date===selectedDate);
+}
+function monthStats(entries){
+  const days=new Set(entries.map(r=>r.date)).size;
+  const avg=entries.length ? (entries.reduce((sum,r)=>sum+(Number(r.pain)||0),0)/entries.length).toFixed(1) : '—';
+  const medDays=new Set(entries.filter(r=>String(r.med||'').trim()).map(r=>r.date)).size;
+  return {days,avg,medDays};
+}
+function bands(entries){
+  return [
+    entries.filter(r=>r.pain<=3).length,
+    entries.filter(r=>r.pain>=4&&r.pain<=6).length,
+    entries.filter(r=>r.pain>=7&&r.pain<=8).length,
+    entries.filter(r=>r.pain>=9).length
+  ];
+}
+function changeMonth(step){
+  const [y,m]=month.split('-').map(Number);
+  const d=new Date(y,m-1+step,1);
+  month=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+  if(selectedDate.slice(0,7)!==month){
+    selectedDate = month===todayKey().slice(0,7) ? todayKey() : `${month}-01`;
+  }
+}
+function displayDuration(r){
+  if(!r.start || !r.endDate || !r.endTime) return '終了未記録';
+  const start=new Date(`${r.date}T${r.start}`);
+  const end=new Date(`${r.endDate}T${r.endTime}`);
+  const min=(end-start)/60000;
+  let extra='';
+  if(Number.isFinite(min) && min>=0) extra=`（${Math.floor(min/60)}時間${Math.round(min%60)}分）`;
+  return `終了 ${r.endDate.replaceAll('-','/')} ${r.endTime}${extra}`;
+}
+function entryMarkup(r){
+  const parts=[];
+  if(r.locations?.length) parts.push(r.locations.join('・'));
+  if(r.deepPain===true) parts.push('内側・奥の痛み');
+  if(r.types?.length) parts.push(r.types.join('・'));
+  if(r.symptoms?.length) parts.push('症状：'+r.symptoms.join('・'));
+  if(r.triggers?.length) parts.push('心当たり：'+r.triggers.join('・'));
+  if(String(r.med||'').trim()) parts.push(`薬：${r.med}${r.medTime?` ${r.medTime}`:''}${r.effect?` / ${r.effect}`:''}`);
+  if(String(r.note||'').trim()) parts.push(r.note);
+  return `
+    <div class="entry">
+      <div class="row between">
+        <div>
+          <b>${esc((r.date||'').replaceAll('-','/'))} ${esc(r.start||'')}</b>
+          <div class="muted">${esc(displayDuration(r))}</div>
+        </div>
+        <span class="level" style="background:${painColor(Number(r.pain)||0)}">痛み ${esc(r.pain)}/10</span>
+      </div>
+      ${parts.length ? `<p class="details">${parts.map(esc).join('\n')}</p>` : ''}
+      <div class="actions">
+        <button data-edit="${esc(r.id)}">編集</button>
+        ${deleteTarget===r.id ? `
+          <button class="danger" data-confirm-delete="${esc(r.id)}">削除を確定</button>
+          <button data-cancel-delete="1">戻る</button>
+        ` : `<button class="danger" data-ask-delete="${esc(r.id)}">削除</button>`}
+      </div>
+    </div>`;
+}
+function topSection(){
+  return `
+    <div class="header">
+      <div>
+        <div class="kicker">HEADACHE DIARY · v4.0</div>
+        <h1>頭痛ノート</h1>
+        <div class="sub">しんどい時は最小入力、あとから見返しやすく。</div>
+      </div>
+      <button class="primary" data-new="${todayKey()}">＋ 記録</button>
+    </div>
+    <div class="nav">
+      <button data-tab="home" class="${tab==='home'?'on':''}">▦ カレンダー</button>
+      <button data-tab="record" class="${tab==='record'?'on':''}">＋ 記録</button>
+      <button data-tab="list" class="${tab==='list'?'on':''}">☰ 履歴</button>
+      <button data-tab="data" class="${tab==='data'?'on':''}">データ</button>
+    </div>
+    ${!persistent ? `<div class="notice error">端末保存が使えない可能性あり。閉じる前にバックアップしてね。</div>` : ''}
+    ${message ? `<div class="notice">${esc(message)}</div>` : ''}
+  `;
+}
+function homeView(){
+  const entries=sortedMonthEntries();
+  const st=monthStats(entries);
+  const dist=bands(entries);
+  const [yy,mm]=month.split('-').map(Number);
+  const firstDow=new Date(yy,mm-1,1).getDay();
+  const days=new Date(yy,mm,0).getDate();
+  const weeks=['日','月','火','水','木','金','土'];
+  let cal=weeks.map(w=>`<div class="week">${w}</div>`).join('') + '<div></div>'.repeat(firstDow);
+  for(let i=1;i<=days;i++){
+    const dk=`${month}-${pad(i)}`;
+    const dayEntries=entries.filter(e=>e.date===dk);
+    const max=dayEntries.length ? Math.max(...dayEntries.map(e=>Number(e.pain)||0)) : 0;
+    cal += `
+      <button class="day ${max?'mark':''} ${dk===todayKey()?'today':''} ${dk===selectedDate?'selected':''}"
+        style="--dayColor:${max?painColor(max):'transparent'}"
+        data-day="${dk}" aria-label="${dk} ${max?`最大痛み${max}`:'記録なし'}">
+        <span>${i}</span>
+        ${max ? `<small>${max}/10${dayEntries.length>1?` · ${dayEntries.length}件`:''}</small>` : ''}
+      </button>`;
+  }
+  return `
+    <div class="stats">
+      <div class="stat"><strong>${st.days}</strong><small>頭痛が始まった日</small></div>
+      <div class="stat"><strong>${st.avg}</strong><small>平均の痛み /10</small></div>
+      <div class="stat"><strong>${st.medDays}</strong><small>服薬した日</small></div>
+    </div>
+    <section class="panel">
+      <div class="monthnav">
+        <button data-move="-1" aria-label="前月">‹</button>
+        <strong>${yy}年 ${mm}月</strong>
+        <button data-move="1" aria-label="翌月">›</button>
+      </div>
+      <div class="calendar">${cal}</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--pain1)"></i>1–3 軽い</span>
+        <span><i class="dot" style="background:var(--pain2)"></i>4–6 中程度</span>
+        <span><i class="dot" style="background:var(--pain3)"></i>7–8 強い</span>
+        <span><i class="dot" style="background:var(--pain4)"></i>9–10 非常に強い</span>
+      </div>
+      <p class="muted">色はその日の最大の痛み。空白は未記録。</p>
+    </section>
+    <section class="panel">
+      <div class="row between wrap">
+        <div class="section-title">${selectedDate.replaceAll('-','/')} の記録</div>
+        <button data-new="${selectedDate}">＋ 追加</button>
+      </div>
+      ${getSelectedEntries().length ? getSelectedEntries().map(entryMarkup).join('') : `<div class="empty">この日の記録はまだないよ</div>`}
+    </section>
+    <section class="panel">
+      <div class="section-title">痛みの分布 <span class="muted">今月 ${entries.length}件</span></div>
+      ${['1–3 軽い','4–6 中程度','7–8 強い','9–10 非常に強い'].map((label,idx)=>`
+        <div class="bar-row">
+          <span>${label}</span>
+          <div class="track"><div class="fill" style="background:${['var(--pain1)','var(--pain2)','var(--pain3)','var(--pain4)'][idx]};width:${entries.length ? dist[idx]/entries.length*100 : 0}%"></div></div>
+          <b>${dist[idx]}</b>
+        </div>
+      `).join('')}
+    </section>
+  `;
+}
+function chipGroup(key,label){
+  return `
+    <div class="field">
+      <div>${label}</div>
+      <div class="chips">
+        ${(key==='locations'?[...options[key],...draft.locations.filter(v=>!options[key].includes(v))]:options[key]).map(v=>`<button type="button" data-chip="${key}" data-value="${esc(v)}" class="${draft[key].includes(v)?'on':''}" aria-pressed="${draft[key].includes(v)}">${esc(v)}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+function headMapMarkup(view){
+  const v=mapViews[view];
+  const spots=v.spots.map(([value,cx,cy,rx,ry,label])=>{
+    const active=draft.locations.includes(value);
+    return `<g class="map-target" data-map-location="${value}" role="button" tabindex="0" aria-label="${value}" aria-pressed="${active}"><ellipse class="headspot ${active?'active':''}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><text class="hot-label" x="${cx}" y="${cy+3}">${label}</text>${active?`<circle class="selected-dot" cx="${cx}" cy="${cy-ry+6}" r="3"/>`:''}</g>`;
+  }).join('');
+  return `<div class="headmap"><div class="headmap-title">${v.title}</div><div class="map-orientation">${v.orientation}</div><svg viewBox="0 0 200 212" aria-label="${v.title}の頭部図">${v.outline}${spots}</svg></div>`;
+}
+function updateMapSelection(){
+  app.querySelectorAll('[data-map-location]').forEach(el=>{
+    const active=draft.locations.includes(el.dataset.mapLocation);
+    el.setAttribute('aria-pressed',String(active));
+    el.querySelector('.headspot').classList.toggle('active',active);
+    const dot=el.querySelector('.selected-dot');
+    if(dot) dot.remove();
+    if(active){const e=el.querySelector('ellipse');const d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('class','selected-dot');d.setAttribute('cx',e.getAttribute('cx'));d.setAttribute('cy',Number(e.getAttribute('cy'))-Number(e.getAttribute('ry'))+6);d.setAttribute('r','3');el.appendChild(d);}
+  });
+  app.querySelectorAll('[data-chip="locations"]').forEach(el=>{const active=draft.locations.includes(el.dataset.value);el.classList.toggle('on',active);el.setAttribute('aria-pressed',String(active));});
+  app.querySelector('.selected-list').textContent='選択中：'+(draft.locations.join('・')||'未選択');
+}
+function recordView(){
+  if(!draft) draft=fresh();
+  return `
+    <form id="record-form">
+      <section class="panel">
+        <div class="row between wrap">
+          <div class="section-title">${draft.id?'記録を編集':'頭痛を記録'}</div>
+          <div class="muted">日付・強さのみ必須</div>
+        </div>
+        <div class="grid2">
+          <label class="field">日付<input type="date" name="date" value="${esc(draft.date)}"></label>
+          <label class="field">開始時刻（任意）<input type="time" name="start" value="${esc(draft.start)}"></label>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="row between"><span>痛みの強さ</span><strong id="painLabel" style="color:var(--accent)">${draft.pain?draft.pain+'/10':'未選択'}</strong></div>
+          <div class="pain-grid">
+            ${Array.from({length:10},(_,i)=>{
+              const v=i+1;
+              const active=draft.pain===v;
+              return `<button type="button" data-pain="${v}" class="${active?'on':''}" style="--cellColor:${painColor(v)}" aria-pressed="${active}">${v}</button>`;
+            }).join('')}
+          </div>
+          <div class="pain-key"><span>1：ごく軽い</span><span>10：最も強い痛み</span></div>
+        </div>
+        <button type="submit" class="primary wide" style="margin-top:14px">${draft.id?'変更を保存':'記録を保存'}</button>
+        <div class="muted" style="margin-top:8px">しんどい時はここまででOK</div>
+        <div id="formError" class="notice error"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">詳しい記録 <span class="muted">すべて任意</span></div>
+        <div class="grid2">
+          <label class="field">終了日<input type="date" name="endDate" value="${esc(draft.endDate)}"></label>
+          <label class="field">終了時刻<input type="time" name="endTime" value="${esc(draft.endTime)}"></label>
+        </div>
+
+        <div class="field" style="margin-top:14px">
+          <div>痛いところ</div>
+          <div class="muted">図をタップして選択できるよ。下のボタンからでも選べる。</div>
+          <div class="map-wrap">
+            ${headMapMarkup('front')}
+            ${headMapMarkup('top')}
+            ${headMapMarkup('left')}
+            ${headMapMarkup('right')}
+            ${headMapMarkup('back')}
+          </div>
+          <div class="selected-list">選択中：${draft.locations.length ? esc(draft.locations.join('・')) : '未選択'}</div>
+        </div>
+        ${chipGroup('locations','文字で選ぶ（図と連動）')}
+        <div class="field depth-field"><label class="depth-label"><input type="checkbox" name="deepPain" ${draft.deepPain===true?'checked':''}><span>内側・奥の痛みを感じる</span></label><div class="muted">任意。痛みの深さの感覚を記録（チェックなしは未記録）。</div></div>
+        ${chipGroup('types','痛み方')}
+        ${chipGroup('symptoms','一緒に出た症状')}
+        ${chipGroup('triggers','心当たり・きっかけ')}
+      </section>
+
+      <section class="panel">
+        <div class="section-title">薬・メモ</div>
+        <label class="field">飲んだ薬・量<input type="text" name="med" value="${esc(draft.med)}" placeholder="例：薬の名前、1錠"></label>
+        <label class="field">服薬時刻<input type="time" name="medTime" value="${esc(draft.medTime)}"></label>
+        <label class="field">薬の効き方
+          <select name="effect">
+            ${['','効いた','少し効いた','効かなかった','まだ不明'].map(v=>`<option value="${v}" ${draft.effect===v?'selected':''}>${v||'未記録'}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">自由メモ<textarea name="note" placeholder="睡眠、食事、仕事への影響など">${esc(draft.note)}</textarea></label>
+        <button type="submit" class="primary wide">${draft.id?'変更を保存':'記録を保存'}</button>
+        <button type="button" class="wide" data-cancel-input="1" style="margin-top:8px">入力を取り消す</button>
+      </section>
+    </form>
+  `;
+}
+function listView(){
+  let entries=sortedMonthEntries();
+  if(filter==='strong') entries=entries.filter(r=>Number(r.pain)>=7);
+  if(filter==='med') entries=entries.filter(r=>String(r.med||'').trim());
+  const [yy,mm]=month.split('-').map(Number);
+  return `
+    <section class="panel">
+      <div class="monthnav">
+        <button data-move="-1">‹</button>
+        <strong>${yy}年 ${mm}月</strong>
+        <button data-move="1">›</button>
+      </div>
+      <div class="chips">
+        <button data-filter="all" class="${filter==='all'?'on':''}">すべて</button>
+        <button data-filter="strong" class="${filter==='strong'?'on':''}">痛み7以上</button>
+        <button data-filter="med" class="${filter==='med'?'on':''}">服薬あり</button>
+      </div>
+      <div class="muted" style="margin-top:6px">${entries.length}件・新しい順</div>
+      ${entries.length ? entries.map(entryMarkup).join('') : `<div class="empty">記録はまだないよ</div>`}
+    </section>
+  `;
+}
+function jsonExport(){ return JSON.stringify({version:1,records}, null, 2); }
+function csvExport(){
+  const cols=['日付','開始時刻','終了日','終了時刻','強さ','場所','奥の痛み','痛み方','症状','心当たり','薬・量','服薬時刻','薬の効き方','メモ'];
+  const cell=v=>{let s=String(v??''); if(/^[=+\-@\t\r\n]/.test(s)) s="'"+s; return '"'+s.replaceAll('"','""')+'"';};
+  const rows=records.slice().sort((a,b)=>(`${a.date}${a.start||''}`).localeCompare(`${b.date}${b.start||''}`)).map(r=>[
+    r.date,r.start,r.endDate,r.endTime,r.pain,
+    (r.locations||[]).join('・'),r.deepPain===true?'あり':'未記録',(r.types||[]).join('・'),(r.symptoms||[]).join('・'),(r.triggers||[]).join('・'),
+    r.med,r.medTime,r.effect,r.note
+  ]);
+  return '\ufeff'+[cols,...rows].map(row=>row.map(cell).join(',')).join('\r\n');
+}
+function download(name, content, type){
+  const blob=new Blob([content], {type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function dataView(){
+  return `
+    <section class="panel">
+      <div class="section-title">データ管理</div>
+      <p>保存中の記録：<b>${records.length}件</b></p>
+      <button class="primary wide" data-export-json="1">バックアップを書き出す</button>
+      <button class="wide" data-export-csv="1" style="margin-top:8px">CSVを書き出す</button>
+      <div class="small-actions"><button data-download-json="1">JSONファイルを保存</button><button data-download-csv="1">CSVファイルを保存</button></div>
+      <label class="field" style="margin-top:12px">バックアップファイルを読み込む<input type="file" id="backupFile" accept=".json,application/json"></label>
+      <label class="field" style="margin-top:12px">バックアップ欄
+        <textarea id="backupBox" placeholder="JSONを書き出したり、復元用のJSONを貼り付けたりできるよ"></textarea>
+      </label>
+      <div class="small-actions">
+        <button data-copy="1">コピー</button>
+        <button data-restore="1">JSONから復元</button>
+      </div>
+      <div id="dataMsg" class="notice"></div>
+      <p class="muted">同じIDの記録はバックアップ側の内容で更新する仕様です。</p>
+    </section>
+    <section class="panel">
+      <div class="section-title">保存について</div>
+      <p class="muted">このアプリは端末のブラウザ保存領域に記録します。クラウド同期はありません。端末変更やブラウザデータ削除で消える可能性があるので、定期的にバックアップしてね。Safariとホーム画面版で保存先が別になることもあるよ。記録は外部サーバーへ送信しません。</p>
+      <p class="muted">診断・治療用ではなく、頭痛の記録を見やすく残すためのツールです。</p><p class="muted" id="offlineStatus">オフライン準備状況：確認中</p>
+    </section>
+  `;
+}
+function render(){
+  app.innerHTML = topSection() + (tab==='home' ? homeView() : tab==='record' ? recordView() : tab==='list' ? listView() : dataView());
+  refreshOfflineStatus();
+}
+function refreshOfflineStatus(){const el=document.getElementById('offlineStatus');if(el)el.textContent='オフライン準備状況：'+(navigator.serviceWorker?.controller?'準備完了':'未完了（オンラインで開き直してね）');}
+function toggleArrayValue(arr, value){
+  const i=arr.indexOf(value);
+  if(i>=0) arr.splice(i,1); else arr.push(value);
+}
+function sanitizeRecord(input){
+  const base=fresh(validDate(input.date)?input.date:todayKey());
+  base.id=typeof input.id==='string' && input.id ? input.id : `${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}`;
+  base.date=validDate(input.date)?input.date:base.date;
+  base.deepPain=input.deepPain===true;
+  base.start=validTime(input.start)?(input.start||''):'';
+  base.endDate=validDate(input.endDate)?input.endDate:'';
+  base.endTime=validTime(input.endTime)?(input.endTime||''):'';
+  base.pain=Number.isInteger(input.pain)?input.pain:Number(input.pain)||0;
+  if(base.pain<1||base.pain>10) throw new Error('pain');
+  ['locations','types','symptoms','triggers'].forEach(k=>{
+    base[k]=Array.isArray(input[k]) ? input[k].filter(v=>typeof v==='string') : [];
+  });
+  ['med','medTime','effect','note'].forEach(k=> base[k]=typeof input[k]==='string' ? input[k] : '');
+  if(base.medTime && !validTime(base.medTime)) base.medTime='';
+  return base;
+}
+
+app.addEventListener('input', e=>{
+  if(tab!=='record' || !draft) return;
+  const el=e.target;
+  if(el.name){ draft[el.name]=el.type==='checkbox'?el.checked:el.value; }
+});
+app.addEventListener('change', async e=>{
+  if(e.target.id!=='backupFile')return;
+  const file=e.target.files?.[0];if(!file)return;
+  const box=app.querySelector('#backupBox'),msg=app.querySelector('#dataMsg');
+  try{box.value=await file.text();msg.textContent='読み込んだよ。「JSONから復元」で取り込んでね。';}catch{msg.textContent='ファイルを読み込めなかったよ。';}
+});
+app.addEventListener('submit', e=>{
+  if(e.target.id!=='record-form') return;
+  e.preventDefault();
+  const err=app.querySelector('#formError');
+  err.textContent='';
+  if(!draft.pain || !validDate(draft.date)){
+    err.textContent='日付と痛みの強さを入力してね。';
+    return;
+  }
+  if(draft.endTime && !draft.endDate) draft.endDate=draft.date;
+  if((draft.endDate && !draft.endTime) || !validTime(draft.start) || !validTime(draft.endTime) || !validTime(draft.medTime)){
+    err.textContent='時刻の入力を確認してね。';
+    return;
+  }
+  if(draft.start && draft.endDate && draft.endTime){
+    const start=new Date(`${draft.date}T${draft.start}`);
+    const end=new Date(`${draft.endDate}T${draft.endTime}`);
+    if(end < start){ err.textContent='終了日時を確認してね。'; return; }
+  }
+  if(!draft.id) draft.id=`${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}`;
+  records = records.filter(r=>r.id!==draft.id).concat(JSON.parse(JSON.stringify(draft)));
+  save();
+  selectedDate=draft.date;
+  month=draft.date.slice(0,7);
+  message=persistent ? '記録したよ ✓' : '記録したよ。念のためバックアップしてね。';
+  draft=null;
+  deleteTarget='';
+  tab='home';
+  render();
+});
+app.addEventListener('keydown',e=>{const el=e.target.closest('[data-map-location]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleArrayValue(draft.locations,el.dataset.mapLocation);updateMapSelection();}});
+app.addEventListener('click', async e=>{
+  const btn=e.target.closest('button, [data-map-location]');
+  if(!btn) return;
+
+  const mapLoc=e.target.closest('[data-map-location]');
+  if(mapLoc && tab==='record' && draft){
+    toggleArrayValue(draft.locations, mapLoc.dataset.mapLocation);
+    updateMapSelection();
+    return;
+  }
+
+  const d=btn.dataset;
+  if(d.tab){ tab=d.tab; message=''; deleteTarget=''; render(); return; }
+  if(d.new){ if(!draft) draft=fresh(d.new); tab='record'; message=''; render(); return; }
+  if(d.move){ changeMonth(Number(d.move)); render(); return; }
+  if(d.day){ selectedDate=d.day; deleteTarget=''; render(); return; }
+  if(d.filter){ filter=d.filter; render(); return; }
+  if(d.pain && draft){ draft.pain=Number(d.pain); render(); return; }
+  if(d.chip && draft){ toggleArrayValue(draft[d.chip], d.value); if(d.chip==='locations'){updateMapSelection();}else{btn.classList.toggle('on',draft[d.chip].includes(d.value));btn.setAttribute('aria-pressed',String(draft[d.chip].includes(d.value)));} return; }
+  if(d.edit){
+    const found=records.find(r=>r.id===d.edit);
+    if(found){ draft=JSON.parse(JSON.stringify(found)); tab='record'; message=''; deleteTarget=''; render(); }
+    return;
+  }
+  if(d.askDelete){ deleteTarget=d.askDelete; render(); return; }
+  if(d.cancelDelete){ deleteTarget=''; render(); return; }
+  if(d.confirmDelete){ records=records.filter(r=>r.id!==d.confirmDelete); save(); deleteTarget=''; message='削除したよ'; render(); return; }
+  if(d.cancelInput){ draft=null; tab='home'; message=''; render(); return; }
+  const box=app.querySelector('#backupBox');
+  const msg=app.querySelector('#dataMsg');
+  if(d.downloadJson){ download('headache-'+todayKey()+'.json',jsonExport(),'application/json;charset=utf-8'); return; }
+  if(d.downloadCsv){ download('headache-'+todayKey()+'.csv',csvExport(),'text/csv;charset=utf-8'); return; }
+  if(d.exportJson && box){ box.value=jsonExport(); msg.textContent='JSONを書き出したよ。コピーして保管してね。'; return; }
+  if(d.exportCsv && box){ box.value=csvExport(); msg.textContent='CSVを書き出したよ。必要ならそのまま保存して使ってね。'; return; }
+  if(d.copy && box){
+    if(!box.value) box.value=jsonExport();
+    try{ await navigator.clipboard.writeText(box.value); msg.textContent='コピーしたよ。'; }
+    catch(err){ box.focus(); box.select(); msg.textContent='自動コピーできなかったから、選択した文字を手動でコピーしてね。'; }
+    return;
+  }
+  if(d.restore && box){
+    try{
+      const parsed=JSON.parse(box.value);
+      const arr=Array.isArray(parsed) ? parsed : parsed.records;
+      if(!Array.isArray(arr)) throw new Error('shape');
+      const clean=arr.map(sanitizeRecord);
+      const merged=new Map(records.map(r=>[r.id,r]));
+      clean.forEach(r=>merged.set(r.id,r));
+      records=Array.from(merged.values());
+      save();
+      message=`復元したよ。全 ${records.length} 件`;
+      tab='home';
+      render();
+    }catch(err){ msg.textContent='JSONの形式を確認してね。'; }
+  }
+});
+render();
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+ navigator.serviceWorker.addEventListener('controllerchange',refreshOfflineStatus);
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(refreshOfflineStatus).catch(refreshOfflineStatus);
+}
+})();
+</script>
+</body>
+</html>
